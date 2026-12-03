@@ -57,7 +57,7 @@ Changelog for FormIt.
 
 # FormIt 5.1.0
 
-- Convert cleanup to modx3 structure.
+- Convert cleanup to MODX 3 structure.
 
 # FormIt 5.0.1
 
@@ -73,8 +73,8 @@ Changelog for FormIt.
 # FormIt 4.2.7
 
 - Use server_offset_time for grid in manager (PR#219)
-- Fix fatal error when empty responce in cronjob (PR#230)
-- Add RU (PR#245) and IT (PR#257) translation of country list
+- Fix fatal error when empty response in cronjob (PR#230)
+- Add RU (PR#245) and IT (PR#257) translations of the country list
 - Change stopforumspam API URL (PR#248)
 - Fix property for getTableName in resolver (PR#247)
 
@@ -122,10 +122,10 @@ Changelog for FormIt.
 - Search by IP (and context menu option to view all forms from 1 IP)
 - New permissions added
 - formit_encryptions to encrypt/decrypt forms
-- Context awereness, an user can only see the forms with the contexts that the user has access to.
+- Context awareness, a user can only see the forms with the contexts that the user has access to.
 - Swedish translation updated
 - All other language files checked and filled with English strings
-- Formit deprecation notice in 2.7.0dev bug fixed (#190)
+- FormIt deprecation notice in 2.7.0dev bug fixed (#190)
 
 # FormIt 4.1.2
 
@@ -141,7 +141,7 @@ Changelog for FormIt.
 - This release is made possible thanks to Bert Kooij / Census.nl. Thanks!
 - Added new button in Manager page for manually removing forms.
 - Added new system setting for the default amount of days.
-- Added cronjob task for automatically deletion of old forms.
+- Added cronjob task for automatic deletion of old forms.
 
 # FormIt 4.0.1
 
@@ -262,7 +262,7 @@ Changelog for FormIt.
 # FormIt 2.2.3
 
 - Added encryption to saved forms
-- Added formname to grid
+- Added form name to grid
 - Saved form is now returned from the hook
 - Export unlimited items
 - Add RU translation
@@ -277,13 +277,13 @@ Changelog for FormIt.
 - Updated numbers generation for math captcha #5
 - German translation #10
 - Added missing formit.not_regexp lexicon #15
-- Specify explicitely return-path fixes #19 #20
-- fix addAttachment() typo #23
-- Fixed typo in adding of the attachments #24
+- Specify explicitly return-path fixes #19 #20
+- Fix addAttachment() typo #23
+- Fixed typo when adding attachments #24
 - Add the possibility of redirectTo=`formfield` #26
 - Added attachments for auto-reply and Added ability to use @CODE as tpl #29
 - Update snippet.formitisselected.php #12
-- Canadian options for FormitStateOptions
+- Canadian options for FormItStateOptions
 
 # FormIt 2.2.0
 
@@ -479,7 +479,7 @@ Changelog for FormIt.
 - Fixed bug that caused validators to not fire
 - Fixed bug where custom validators were wonky, added 'errors' references to custom hooks/validators
 - [#ADDON-147] Added support for validation and emailing of file fields
-- Added stripTags to all fields by default (unless 'allowTags' hook is passed') to prevent XSS
+- Added stripTags to all fields by default (unless the 'allowTags' hook is passed) to prevent XSS
 - Added in missing settings
 - Added reCaptcha support via the recaptcha hook
 - Adjusted copyright information to reflect current year
@@ -490,7 +490,7 @@ Changelog for FormIt.
 - [#ADDON-122] Fixed incorrect message in spam lexicon item
 - Added 'spam' hook that utilizes StopForumSpam spam filter. Will filter the fields in the property &spamEmailFields
 - Ensure hooks errors are set as placeholders
-- Aded fi.success placeholder to be set on a successful form submission if no redirect hook is specified
+- Added fi.success placeholder to be set on a successful form submission if no redirect hook is specified
 - Added default to emailTpl property so that it is now no longer required. Will send out email with just field names and values.
 - Added Dutch translation
 - Added missing formit.contains lexicon entry
