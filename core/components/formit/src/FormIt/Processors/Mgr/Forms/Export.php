@@ -126,7 +126,7 @@ class Export extends Processor
             $values = json_decode($values, true);
 
             if ($values) {
-                $array['values'] = $values;
+                $array['values'] = FormItForm::decodeValues($values);
             } else {
                 $array['values'] = [];
             }
