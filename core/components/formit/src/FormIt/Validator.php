@@ -49,8 +49,8 @@ class Validator extends FormIt
             'validationErrorBulkSeparator' => "\n",
             'validationErrorBulkFormatJson' => false,
             'validationErrorMessage' => '<p class="error">A form validation error occurred. Please check the values you have entered.</p>',
-            'use_multibyte' => (boolean)$this->modx->getOption('use_multibyte',null,false),
-            'trimValuesBeforeValidation' => (boolean)$this->modx->getOption('trimValuesBeforeValidation',$this->formit->config,true),
+            'use_multibyte' => (bool)$this->modx->getOption('use_multibyte',null,false),
+            'trimValuesBeforeValidation' => (bool)$this->modx->getOption('trimValuesBeforeValidation',$this->formit->config,true),
             'encoding' => $this->modx->getOption('modx_charset',null,'UTF-8'),
             'customValidators' => !empty($this->formit->config['customValidators']) ? explode(',',$this->formit->config['customValidators']) : array(),
         ), $config);
@@ -142,7 +142,7 @@ class Validator extends FormIt
         }
         /* remove fields that have . in name */
         foreach ($this->fields as $field => $v) {
-            if (strpos($field, '.') !== false || strpos($field, ':')) {
+            if (strpos($field, '.') !== false || strpos($field, ':') !== false) {
                 unset($this->fields[$field]);
             }
         }
@@ -248,6 +248,11 @@ class Validator extends FormIt
             $s = $this->config['use_multibyte'] ? mb_substr($type,$hasParams+1,$len,$this->config['encoding']) : substr($type,$hasParams+1,$len);
             $param = str_replace(array('`','^'),'',$s);
             $type = $this->config['use_multibyte'] ? mb_substr($type,0,$hasParams,$this->config['encoding']) : substr($type,0,$hasParams);
+        }
+
+        /* allowSpecialChars is a sanitization flag handled in _validate(), not a real validator. */
+        if ($type === 'allowSpecialChars') {
+            return true;
         }
 
         /** @var array $invNames An array of invalid hook names to skip */
