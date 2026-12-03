@@ -420,6 +420,10 @@ class Validator extends FormIt
             return true;
         }
 
+        /* _validate() escapes values with htmlspecialchars(); decode them so
+           addresses containing apostrophes validate and reach the hooks */
+        $value = html_entity_decode($value, ENT_QUOTES, $this->config['encoding']);
+
         /* validate length and @ */
         $pattern = "^[^@]{1,64}\@[^\@]{1,255}$";
         $condition = $this->config['use_multibyte'] ? @mb_ereg($pattern, $value) : @preg_match('/'.$pattern.'/', $value);
@@ -464,6 +468,10 @@ class Validator extends FormIt
                 }
             }
         }
+
+        /* keep the real address for the email/autoresponder hooks */
+        $this->fields[$key] = $value;
+
         return true;
     }
 
