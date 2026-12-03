@@ -116,6 +116,24 @@ class Hook
     }
 
     /**
+     * Resolve the class name of a hook, allowing custom namespaces.
+     *
+     * @param string $hookName
+     *
+     * @return string
+     */
+    private function getHookClass($hookName)
+    {
+        if (class_exists($hookName)) {
+            return $hookName;
+        }
+
+        $namespace = $this->modx->getOption('hookNamespace', $this->config, 'Sterc\FormIt\Hook');
+
+        return rtrim($namespace, '\\') . '\\' . ucfirst($hookName);
+    }
+
+    /**
      * Load a hook. Stores any errors for the hook to $this->errors.
      *
      * @param string $hookName The name of the hook. May be a Snippet name.
@@ -134,7 +152,7 @@ class Hook
         $hookName = $this->formit->getHookName($hookName);
         $this->hooks[] = $hookName;
 
-        $className = 'Sterc\FormIt\Hook\\'.ucfirst($hookName);
+        $className = $this->getHookClass($hookName);
         $reserved = array('load','_process','__construct','getErrorMessage');
         if (class_exists($className) && !in_array($hookName, $reserved)) {
             $class = new $className($this, $this->config);
