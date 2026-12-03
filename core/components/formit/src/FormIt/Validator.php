@@ -102,6 +102,7 @@ class Validator extends FormIt
     public function validateFields(Dictionary $dictionary, $validationFields = '', $validationSeparator = ',')
     {
         $keys = $dictionary->toArray();
+        $originalKeys = $keys;
         $this->fields = $keys;
 
         /* process the list of fields that will be validated */
@@ -140,9 +141,11 @@ class Validator extends FormIt
                 $this->_validate($k, $v, $fieldValidators);
             }
         }
-        /* remove fields that have . in name */
+        /* remove generated fields from bracketed names and legacy validator
+           names, but keep real field names that contain a dot */
         foreach ($this->fields as $field => $v) {
-            if (strpos($field, '.') !== false || strpos($field, ':')) {
+            $generated = !array_key_exists($field, $originalKeys);
+            if (($generated && strpos($field, '.') !== false) || strpos($field, ':') !== false) {
                 unset($this->fields[$field]);
             }
         }
