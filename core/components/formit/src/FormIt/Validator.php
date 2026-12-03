@@ -57,6 +57,53 @@ class Validator extends FormIt
     }
 
     /**
+     * Split a validation rule on colons, ignoring colons inside ^...^ or
+     * backtick-delimited parameters. Tokens are trimmed; empty ones dropped.
+     *
+     * @param string $rule
+     *
+     * @return array
+     */
+    private function splitValidatorRule($rule)
+    {
+        $tokens = [];
+        $token = '';
+        $delimiter = null;
+        $length = strlen($rule);
+
+        for ($i = 0; $i < $length; $i++) {
+            $char = $rule[$i];
+
+            if ($delimiter !== null) {
+                $token .= $char;
+                if ($char === $delimiter) {
+                    $delimiter = null;
+                }
+                continue;
+            }
+
+            if ($char === '^' || $char === '`') {
+                $delimiter = $char;
+                $token .= $char;
+                continue;
+            }
+
+            if ($char === ':') {
+                $tokens[] = $token;
+                $token = '';
+                continue;
+            }
+
+            $token .= $char;
+        }
+
+        $tokens[] = $token;
+        $tokens = array_map('trim', $tokens);
+
+        return array_values(array_filter($tokens, 'strlen'));
+    }
+
+    /**
      * Get an option passed in from parameters
      *
      * @param string $key
@@ -109,7 +156,7 @@ class Validator extends FormIt
         $fieldValidators = array();
         foreach ($validationFields as $idx => $v) {
             $v = trim($v); /* strip all whitespace, including newlines, to allow multi-line definitions */
-            $key = explode(':',$v); /* explode into list separated by : */
+            $key = $this->splitValidatorRule($v); /* field name followed by validators */
             if (!empty($key[0])) {
                 $field = $key[0];
                 array_splice($key,0,1); /* remove the field name from validator list */
@@ -164,7 +211,7 @@ class Validator extends FormIt
      */
     private function _validate($k, $v, array $fieldValidators = array())
     {
-        $key = explode(':', $k);
+        $key = $this->splitValidatorRule($k);
 
         $stripTags = strpos($k, 'allowTags') === false;
         if (isset($fieldValidators[$k])) {
