@@ -36,6 +36,25 @@ class FormItForm extends \xPDO\Om\xPDOSimpleObject
         $this->setSecretKeys();
     }
 
+    /**
+     * Decode HTML entities that were added to field values by the validator.
+     * Only scalar values are decoded; nested arrays are left untouched.
+     *
+     * @param array $values
+     *
+     * @return array
+     */
+    public static function decodeValues(array $values)
+    {
+        foreach ($values as $key => $value) {
+            if (is_string($value)) {
+                $values[$key] = html_entity_decode($value, ENT_QUOTES, 'UTF-8');
+            }
+        }
+
+        return $values;
+    }
+
     public function encrypt($value)
     {
         if (!function_exists('openssl_encrypt')) {
