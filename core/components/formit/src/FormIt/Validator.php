@@ -49,8 +49,8 @@ class Validator extends FormIt
             'validationErrorBulkSeparator' => "\n",
             'validationErrorBulkFormatJson' => false,
             'validationErrorMessage' => '<p class="error">A form validation error occurred. Please check the values you have entered.</p>',
-            'use_multibyte' => (boolean)$this->modx->getOption('use_multibyte',null,false),
-            'trimValuesBeforeValidation' => (boolean)$this->modx->getOption('trimValuesBeforeValidation',$this->formit->config,true),
+            'use_multibyte' => (bool)$this->modx->getOption('use_multibyte',null,false),
+            'trimValuesBeforeValidation' => (bool)$this->modx->getOption('trimValuesBeforeValidation',$this->formit->config,true),
             'encoding' => $this->modx->getOption('modx_charset',null,'UTF-8'),
             'customValidators' => !empty($this->formit->config['customValidators']) ? explode(',',$this->formit->config['customValidators']) : array(),
         ), $config);
@@ -235,7 +235,10 @@ class Validator extends FormIt
         $validated = false;
 
         /** @var mixed $value Trim spaces from the value before validating **/
-        if (!empty($this->config['trim_values_before_validation'])) {
+        $trimBeforeValidation = $this->config['trim_values_before_validation']
+            ?? $this->config['trimValuesBeforeValidation']
+            ?? false;
+        if (!empty($trimBeforeValidation)) {
             $value = trim($value);
         }
 
@@ -648,11 +651,13 @@ class Validator extends FormIt
     }
 
     /**
-     * Checks to see if the field is a valid date. Allows for date formatting as
-     * well.
+     * Checks to see if the field is a valid date. The format is a strftime
+     * style format used to store the normalized value in the field.
+     *
      * @param string $key The name of the field
      * @param string $value The value of the field
-     * @param string $format The format of the date
+     * @param string $format The strftime style format for the stored value
+     *
      * @return boolean
      */
     public function isDate($key, $value, $format = '%m/%d/%Y')
@@ -661,8 +666,27 @@ class Validator extends FormIt
         if (empty($value)) {
             return true;
         }
+
+        $value = trim($value);
         $ts = strtotime($value);
-        if ($ts === false) {
+        $parsed = date_parse($value);
+
+        /* strtotime() silently normalizes dates such as 2021-02-29 to 2021-03-03 */
+        $invalid = $ts === false
+            || $parsed['error_count'] > 0
+            || $parsed['warning_count'] > 0;
+
+        /* relative dates have no numeric components and are left to strtotime() */
+        if (!$invalid &&
+            $parsed['year'] !== false &&
+            $parsed['month'] !== false &&
+            $parsed['day'] !== false &&
+            !checkdate($parsed['month'], $parsed['day'], $parsed['year'])
+        ) {
+            $invalid = true;
+        }
+
+        if ($invalid) {
             return $this->_getErrorMessage($key,'vTextIsDate','formit.not_date',array(
                 'format' => $format,
                 'field' => $key,
@@ -670,9 +694,55 @@ class Validator extends FormIt
             ));
         }
         if (!empty($format)) {
-            $this->fields[$key] = strftime($format,$ts);
+            $this->fields[$key] = date($this->strftimeToDateFormat($format), $ts);
         }
         return true;
+    }
+
+    /**
+     * Convert supported strftime directives to date() format characters.
+     * Directives without a direct equivalent are left untouched.
+     *
+     * @param string $format
+     *
+     * @return string
+     */
+    private function strftimeToDateFormat($format)
+    {
+        $map = array(
+            '%%' => '%',
+            '%a' => 'D',
+            '%A' => 'l',
+            '%b' => 'M',
+            '%h' => 'M',
+            '%B' => 'F',
+            '%d' => 'd',
+            '%e' => 'j',
+            '%F' => 'Y-m-d',
+            '%H' => 'H',
+            '%I' => 'h',
+            '%k' => 'G',
+            '%l' => 'g',
+            '%m' => 'm',
+            '%M' => 'i',
+            '%p' => 'A',
+            '%P' => 'a',
+            '%r' => 'h:i:s A',
+            '%R' => 'H:i',
+            '%S' => 's',
+            '%T' => 'H:i:s',
+            '%u' => 'N',
+            '%w' => 'w',
+            '%x' => 'm/d/Y',
+            '%X' => 'H:i:s',
+            '%y' => 'y',
+            '%Y' => 'Y',
+            '%D' => 'm/d/Y',
+            '%n' => "\n",
+            '%t' => "\t",
+        );
+
+        return strtr($format, $map);
     }
 
     /**
