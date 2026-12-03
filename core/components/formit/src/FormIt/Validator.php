@@ -52,8 +52,27 @@ class Validator extends FormIt
             'use_multibyte' => (boolean)$this->modx->getOption('use_multibyte',null,false),
             'trimValuesBeforeValidation' => (boolean)$this->modx->getOption('trimValuesBeforeValidation',$this->formit->config,true),
             'encoding' => $this->modx->getOption('modx_charset',null,'UTF-8'),
-            'customValidators' => !empty($this->formit->config['customValidators']) ? explode(',',$this->formit->config['customValidators']) : array(),
+            'customValidators' => $this->normalizeList(!empty($this->formit->config['customValidators']) ? $this->formit->config['customValidators'] : []),
         ), $config);
+    }
+
+    /**
+     * Split a comma/colon separated option into trimmed, non-empty tokens.
+     *
+     * @param string|array $value
+     * @param string $separator
+     *
+     * @return array
+     */
+    private function normalizeList($value, $separator = ',')
+    {
+        if (!is_array($value)) {
+            $value = explode($separator, (string) $value);
+        }
+
+        $value = array_map('trim', $value);
+
+        return array_values(array_filter($value, 'strlen'));
     }
 
     /**
@@ -109,7 +128,7 @@ class Validator extends FormIt
         $fieldValidators = array();
         foreach ($validationFields as $idx => $v) {
             $v = trim($v); /* strip all whitespace, including newlines, to allow multi-line definitions */
-            $key = explode(':',$v); /* explode into list separated by : */
+            $key = $this->normalizeList($v, ':'); /* field name followed by validators */
             if (!empty($key[0])) {
                 $field = $key[0];
                 array_splice($key,0,1); /* remove the field name from validator list */
@@ -250,12 +269,13 @@ class Validator extends FormIt
             $type = $this->config['use_multibyte'] ? mb_substr($type,0,$hasParams,$this->config['encoding']) : substr($type,0,$hasParams);
         }
 
+        $type = trim($type);
+
         /** @var array $invNames An array of invalid hook names to skip */
         $invNames = array('validate','validateFields','addError','__construct');
-        $customValidators = !empty($this->config['customValidators']) ? $this->config['customValidators'] : array();
-        if (!is_array($customValidators)) {
-            $customValidators = explode(',',$customValidators);
-        }
+        $customValidators = $this->normalizeList(
+            !empty($this->config['customValidators']) ? $this->config['customValidators'] : []
+        );
         if (method_exists($this,$type) && !in_array($type,$invNames)) {
             /* built-in validator */
             $validated = $this->$type($key,$value,$param);
