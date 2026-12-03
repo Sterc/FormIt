@@ -246,7 +246,11 @@ class Validator extends FormIt
         if ($hasParams !== false) {
             $len = $this->config['use_multibyte'] ? mb_strlen($type,$this->config['encoding']) : strlen($type);
             $s = $this->config['use_multibyte'] ? mb_substr($type,$hasParams+1,$len,$this->config['encoding']) : substr($type,$hasParams+1,$len);
-            $param = str_replace(array('`','^'),'',$s);
+            $s = trim($s);
+            if (strlen($s) > 1 && ($s[0] === '^' || $s[0] === '`') && substr($s, -1) === $s[0]) {
+                $s = substr($s, 1, -1);
+            }
+            $param = trim($s);
             $type = $this->config['use_multibyte'] ? mb_substr($type,0,$hasParams,$this->config['encoding']) : substr($type,0,$hasParams);
         }
 
