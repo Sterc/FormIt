@@ -94,6 +94,13 @@ FormIt.grid.Forms = function(config) {
     var selection = new Ext.grid.CheckboxSelectionModel();
 
     var columns = [selection, {
+        header      : _('formit.label_form_id'),
+        dataIndex   : 'id',
+        sortable    : true,
+        editable    : false,
+        width       : 75,
+        fixed       : true
+    }, {
         header      : _('formit.label_form_name'),
         dataIndex   : 'form',
         sortable    : true,
@@ -361,6 +368,18 @@ FormIt.window.ViewForm = function(config) {
             fieldLabel  : _('formit.label_form_name'),
             name        : 'form',
             anchor      : '100%'
+        }, {
+            xtype       : 'statictextfield',
+            fieldLabel  : _('formit.label_form_id'),
+            name        : 'id',
+            anchor      : '100%',
+            listeners   : {
+                afterrender : el => {
+                    if (Ext.isEmpty(el.value)) {
+                        el.setValue(config.record?.id);
+                    }
+                }
+            }
         }, {
             layout: 'column',
             items: [{

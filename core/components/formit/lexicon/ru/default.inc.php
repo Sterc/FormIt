@@ -33,6 +33,7 @@ $_lang['formit.encryption']                                     = 'Зашифр�
 $_lang['formit.encryptions']                                    = 'Зашифрованные формы';
 $_lang['formit.encryptions_desc']                               = 'Посмотреть все зашифрованные и не зашифрованные формы.';
 
+$_lang['formit.label_form_id']                                  = 'ID';
 $_lang['formit.label_form_name']                                = 'Название';
 $_lang['formit.label_form_name_desc']                           = 'Название формы.';
 $_lang['formit.label_form_values']                              = 'Значения';

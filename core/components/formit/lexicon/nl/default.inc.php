@@ -33,6 +33,7 @@ $_lang['formit.encryption']                                     = 'Versleuteld f
 $_lang['formit.encryptions']                                    = 'Versleutelde formulieren';
 $_lang['formit.encryptions_desc']                               = 'Bekijk hier alle versleutelde en niet versleutelde formulieren.';
 
+$_lang['formit.label_form_id']                                  = 'ID';
 $_lang['formit.label_form_name']                                = 'Naam';
 $_lang['formit.label_form_name_desc']                           = 'De naam van het formulier.';
 $_lang['formit.label_form_values']                              = 'Formulier waardes';
