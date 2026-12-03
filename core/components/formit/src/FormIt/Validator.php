@@ -699,7 +699,7 @@ class Validator extends FormIt
     public function isuppercase($key, $value)
     {
         $v = $this->config['use_multibyte'] ? mb_strtoupper($value,$this->config['encoding']) : strtoupper($value);
-        return strcmp($v,$value) == 0 ? true : $this->_getErrorMessage($key,'vTextIsUpperCase','formit.not_lowercase',array(
+        return strcmp($v,$value) == 0 ? true : $this->_getErrorMessage($key,'vTextIsUpperCase','formit.not_uppercase',array(
             'field' => $key,
             'value' => $value,
         ));
