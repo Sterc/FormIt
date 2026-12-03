@@ -33,6 +33,7 @@ $_lang['formit.encryption']                                     = 'Verschlüssel
 $_lang['formit.encryptions']                                    = 'Verschlüsselte Formulare';
 $_lang['formit.encryptions_desc']                               = 'Alle verschlüsselten und nicht verschlüsselten Formulare anzeigen.';
 
+$_lang['formit.label_form_id']                                  = 'ID';
 $_lang['formit.label_form_name']                                = 'Name';
 $_lang['formit.label_form_name_desc']                           = 'Der Name des Formulars';
 $_lang['formit.label_form_values']                              = 'Werte bilden';
