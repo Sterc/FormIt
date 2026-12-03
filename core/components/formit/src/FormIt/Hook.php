@@ -104,7 +104,7 @@ class Hook
 
         foreach ($hooks as $hook) {
             $hook = trim($hook);
-            $success = $this->load($hook, $this->fields, $customProperties);
+            $success = $this->load($hook, $this->fields, $errors, $customProperties);
 
             if (!$success) {
                 return $this->hooks;
