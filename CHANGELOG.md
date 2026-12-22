@@ -17,11 +17,14 @@ Changelog for FormIt.
 - Fix fatal error in the Redirect hook when the external `formAction` post fails.
 - Fix warning in the Redirect hook when `formAction` is not set.
 - Fix tmp attachments being removed directly when `formit.attachment.lifeline` is empty; default is now 86400.
+- Fix HTTP 500 on PHP 8.4 when AJAX config hits session/cache (#308).
+- Store only scalar snippet properties in session/cache.
 
 # FormIt 5.2.5
 
-- Fix HTTP 500 on PHP 8.4 when AJAX config hits session/cache (#308).
-- Store only scalar snippet properties in session/cache.
+- Security: sanitize submitted fields, array values and uploaded files before running hooks.
+- Escape submitted values in the saved forms grid.
+- Encode `{` in submitted values when `pdotools_fenom_parser` is enabled.
 
 # FormIt 5.2.4
 

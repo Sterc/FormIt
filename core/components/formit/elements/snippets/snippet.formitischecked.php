@@ -15,7 +15,7 @@ if ($input == $options) {
     $output = ' checked="checked"';
 }
 $input = strpos($input, '"') ? $modx->fromJSON($input) : explode(',', $input);
-if (!empty($input) && is_array($input) && in_array($options,$input)) {
+if (!empty($input) && is_array($input) && (in_array($options,$input) || in_array(htmlspecialchars($options, ENT_QUOTES),$input))) {
   $output = ' checked="checked"';
 }
 return $output;

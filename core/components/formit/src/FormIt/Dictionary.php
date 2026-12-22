@@ -55,7 +55,7 @@ class Dictionary
             $fields = [];
         }
 
-        $this->fields = array_merge($fields, $_POST);
+        $this->fields = array_merge($fields, $this->withoutUploadPaths($_POST));
 
         /* Check for files and save to tmp folder */
         if (!empty($_FILES)) {
@@ -87,6 +87,23 @@ class Dictionary
 
             $this->fields = array_merge($this->fields, $_FILES);
         }
+    }
+
+    /**
+     * @param array $post
+     *
+     * @return array
+     */
+    private function withoutUploadPaths(array $post)
+    {
+        foreach ($post as $key => $value) {
+            if (is_array($value)) {
+                unset($value['tmp_name']);
+                $post[$key] = $this->withoutUploadPaths($value);
+            }
+        }
+
+        return $post;
     }
 
     /**
