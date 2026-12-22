@@ -273,6 +273,44 @@ class Hook
     }
 
     /**
+     * Deletes a field value.
+     *
+     * @param string $key The field name to delete.
+     *
+     * @return bool True if the field existed and was removed.
+     */
+    public function deleteValue($key)
+    {
+        if (!array_key_exists($key, $this->fields)) {
+            return false;
+        }
+
+        unset($this->fields[$key]);
+
+        return true;
+    }
+
+    /**
+     * Deletes multiple field values.
+     *
+     * @param array $keys The field names to delete.
+     *
+     * @return array The keys that were removed.
+     */
+    public function deleteValues(array $keys)
+    {
+        $removed = [];
+
+        foreach ($keys as $key) {
+            if ($this->deleteValue($key)) {
+                $removed[] = $key;
+            }
+        }
+
+        return $removed;
+    }
+
+    /**
      * Gets the value of a field.
      *
      * @param string $key The field name to get.
