@@ -1,3 +1,17 @@
+FormIt.escapeMarkup = function(value) {
+    return String(value)
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+};
+
+FormIt.escapeValue = function(value) {
+    var attachmentLinks = /^(?:<a target='_blank' href='\/(?!\/)[^'<>?]*\?a=home&namespace=formit&formid=\d+&file=[^'<>&]*'>[^<>]*<\/a><br>)+$/;
+
+    return attachmentLinks.test(value) ? value : FormIt.escapeMarkup(value);
+};
+
 FormIt.grid.Forms = function(config) {
     config = config || {};
 
@@ -331,7 +345,7 @@ Ext.extend(FormIt.grid.Forms, MODx.grid.Grid, {
         var output = [];
 
         for (var key in d) {
-            output.push(String.format('<strong>{0}</strong>: {1}', key, d[key]));
+            output.push('<strong>' + FormIt.escapeMarkup(key) + '</strong>: ' + FormIt.escapeValue(d[key]));
         }
 
         return output.join(', ');
@@ -388,7 +402,7 @@ Ext.extend(FormIt.window.ViewForm, MODx.Window, {
             if (values[key].length >= FormIt.config['max_chars']) {
                 output.push({
                     xtype       : 'textarea',
-                    fieldLabel  : key,
+                    fieldLabel  : FormIt.escapeMarkup(key),
                     name        : 'date',
                     anchor      : '100%',
                     value       : values[key],
@@ -398,7 +412,7 @@ Ext.extend(FormIt.window.ViewForm, MODx.Window, {
             } else {
                 output.push({
                     xtype       : 'textfield',
-                    fieldLabel  : key,
+                    fieldLabel  : FormIt.escapeMarkup(key),
                     name        : 'date',
                     anchor      : '100%',
                     value       : values[key],

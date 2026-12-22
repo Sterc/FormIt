@@ -1,9 +1,15 @@
 Changelog for FormIt.
 
-# FormIt 5.2.5
+# Unreleased
 
 - Fix HTTP 500 on PHP 8.4 when AJAX config hits session/cache (#308).
 - Store only scalar snippet properties in session/cache.
+
+# FormIt 5.2.5
+
+- Security: sanitize submitted fields, array values and uploaded files before running hooks.
+- Escape submitted values in the saved forms grid.
+- Encode `{` in submitted values when `pdotools_fenom_parser` is enabled.
 
 # FormIt 5.2.4
 
