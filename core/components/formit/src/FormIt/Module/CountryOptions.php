@@ -58,7 +58,10 @@ class CountryOptions extends Module
             $limitedCountries = [];
             $limitedList      = explode(',', $limited);
             foreach ($limitedList as $key) {
-                $limitedCountries[$key] = $this->countries[$key];
+                $key = trim($key);
+                if (isset($this->countries[$key])) {
+                    $limitedCountries[$key] = $this->countries[$key];
+                }
             }
 
             /* Order list by country names. */

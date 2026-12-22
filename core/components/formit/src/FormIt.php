@@ -248,6 +248,9 @@ class FormIt
                     '[FormIt] Could not load module: '.$className.' from '.$classPath
                 );
             }
+        } else {
+            /* a reused service must pick up the properties of the current call */
+            $this->$serviceName->setOptions($config);
         }
         return $this->$serviceName;
     }
