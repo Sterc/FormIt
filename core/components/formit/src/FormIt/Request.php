@@ -91,34 +91,11 @@ class Request
 
         /* if using math hook, load default placeholders */
         if ($this->formit->hasHook('math')) {
-            if (!$this->hasSubmission()) {
-                $mathMaxRange = $this->modx->getOption('mathMaxRange', $this->config, 100);
-                $mathMinRange = $this->modx->getOption('mathMinRange', $this->config, 10);
-                $op1 = rand($mathMinRange, $mathMaxRange);
-                $op2 = rand($mathMinRange, $mathMaxRange);
-
-                /* prevent numbers from being equal */
-                while ($op2 == $op1) {
-                    $op2 = rand($mathMinRange, $mathMaxRange);
-                }
-
-                /* swap so we always get positive #s */
-                if ($op2 > $op1) {
-                    $t = $op2;
-                    $op2 = $op1;
-                    $op1 = $t;
-                }
-
-                /* swap so we always get positive #s */
-                $operators = array('+', '-');
-                $operator = $operators[rand(0, 1)];
-
-                /* Store in session so math fields are not required for math hook */
-                $_SESSION['formitMath'] = array(
-                    'op1' => $op1,
-                    'op2' => $op2,
-                    'operator' => $operator
-                );
+            if (!$this->hasSubmission() || !$this->hasMathChallengeInSession()) {
+                $math = $this->generateMathChallenge();
+                $op1 = $math['op1'];
+                $op2 = $math['op2'];
+                $operator = $math['operator'];
             } else {
                 $op1 = $_SESSION['formitMath']['op1'];
                 $op2 = $_SESSION['formitMath']['op2'];
@@ -187,6 +164,58 @@ class Request
         }
 
         return $this->runPreHooks();
+    }
+
+    /**
+     * Check whether a complete math challenge is stored in the session.
+     *
+     * @return bool
+     */
+    private function hasMathChallengeInSession()
+    {
+        return isset(
+            $_SESSION['formitMath'],
+            $_SESSION['formitMath']['op1'],
+            $_SESSION['formitMath']['op2'],
+            $_SESSION['formitMath']['operator']
+        );
+    }
+
+    /**
+     * Generate a math challenge and store it in the session so the math hook
+     * can validate the fields on submission.
+     *
+     * @return array
+     */
+    private function generateMathChallenge()
+    {
+        $mathMaxRange = $this->modx->getOption('mathMaxRange', $this->config, 100);
+        $mathMinRange = $this->modx->getOption('mathMinRange', $this->config, 10);
+        $op1 = rand($mathMinRange, $mathMaxRange);
+        $op2 = rand($mathMinRange, $mathMaxRange);
+
+        /* prevent numbers from being equal */
+        while ($op2 == $op1) {
+            $op2 = rand($mathMinRange, $mathMaxRange);
+        }
+
+        /* make sure op1 is the larger operand so the result is positive */
+        if ($op2 > $op1) {
+            $t = $op2;
+            $op2 = $op1;
+            $op1 = $t;
+        }
+
+        $operators = ['+', '-'];
+        $operator = $operators[rand(0, 1)];
+
+        $_SESSION['formitMath'] = [
+            'op1' => $op1,
+            'op2' => $op2,
+            'operator' => $operator
+        ];
+
+        return $_SESSION['formitMath'];
     }
 
     /**

@@ -69,6 +69,7 @@ class Hook
         $this->modx = $formit->modx;
         $this->config = array_merge([
             'errTpl' => '<span class="error">[[+error]]</span>',
+            'placeholderPrefix' => 'fi.',
             'mathField' => 'math',
             'mathOp1Field' => 'op1',
             'mathOp2Field' => 'op2',

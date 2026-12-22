@@ -116,6 +116,7 @@ class FormIt
             'assets_url'            => $assetsUrl,
             'connector_url'         => $assetsUrl . 'connector.php',
             'version'               => '5.0.0',
+            'hooks'                 => '',
             'placeholderPrefix'     => 'fi.',
             'debug'                 => (bool) $this->modx->getOption('formit.debug', null, false),
             'use_multibyte'         => (bool) $this->modx->getOption('use_multibyte', null, false),
@@ -460,6 +461,37 @@ class FormIt
         $this->debugTimer = false;
 
         return $totalTime;
+    }
+
+    /**
+     * Gets an option passed in from parameters.
+     *
+     * @param string $key
+     * @param mixed $default
+     * @param string $method
+     *
+     * @return mixed
+     */
+    public function getOption($key, $default = null, $method = '!empty')
+    {
+        $v = $default;
+
+        switch ($method) {
+            case 'empty':
+            case '!empty':
+                if (!empty($this->config[$key])) {
+                    $v = $this->config[$key];
+                }
+                break;
+            case 'isset':
+            default:
+                if (isset($this->config[$key])) {
+                    $v = $this->config[$key];
+                }
+                break;
+        }
+
+        return $v;
     }
 
     public function setOption($key, $value)

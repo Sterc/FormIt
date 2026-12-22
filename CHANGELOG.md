@@ -14,6 +14,10 @@ Changelog for FormIt.
 - Skip reCAPTCHA v3 handling when hCaptcha is used (#309).
 - Update the view form window in the manager (#290).
 - Fix "Undefined array key hooks" in `hasHook()` without `&hooks` (#317).
+- Default `hooks` in the FormIt config so every read of the option is safe, not just `hasHook()` (#316).
+- Regenerate the math challenge when its session data is missing instead of raising undefined array key warnings.
+- Default `placeholderPrefix` in the Hook config so hooks can be instantiated directly.
+- Fix the fatal error in the manager when `getHelpUrl()`/`getBrandingUrl()` call the missing `FormIt::getOption()`.
 - Fix fatal error in the Redirect hook when the external `formAction` post fails.
 - Fix warning in the Redirect hook when `formAction` is not set.
 - Fix tmp attachments being removed directly when `formit.attachment.lifeline` is empty; default is now 86400.
