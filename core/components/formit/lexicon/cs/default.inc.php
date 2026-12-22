@@ -33,6 +33,7 @@ $_lang['formit.encryption']                                     = 'Encrypted for
 $_lang['formit.encryptions']                                    = 'Encrypted forms';
 $_lang['formit.encryptions_desc']                               = 'View all encrypted and non encrypted forms.';
 
+$_lang['formit.label_form_id']                                  = 'ID';
 $_lang['formit.label_form_name']                                = 'Name';
 $_lang['formit.label_form_name_desc']                           = 'The name of the form.';
 $_lang['formit.label_form_values']                              = 'Form values';
