@@ -228,7 +228,12 @@ class Request
         $fields = [];
         $errors = [];
 
-        if ($this->dictionary) {
+        /*
+         * After a successful submit with clearFieldsOnSuccess the form is rendered empty,
+         * so render hooks must not receive the submitted values either. Otherwise hooks that
+         * persist values (e.g. Formalicious' session storage) refill the form on the next load.
+         */
+        if ($this->dictionary && !$this->clearFieldsAtEnd) {
             $fields = $this->dictionary->toArray();
         }
 
