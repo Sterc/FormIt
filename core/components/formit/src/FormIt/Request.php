@@ -282,6 +282,8 @@ class Request
     public function handle(array $fields = array())
     {
         if ($this->hasSubmission()) {
+            $_FILES = $this->neutralizeTags($_FILES);
+
             $this->loadDictionary();
             $this->dictionary->gather($fields);
 
@@ -289,6 +291,8 @@ class Request
             $this->loadValidator();
             $this->validator->reset();
             $validated = $this->validate($this->config['validate'], $this->config['validateSeparator']);
+
+            $this->dictionary->fields = $this->neutralizeTags($this->dictionary->fields);
 
             if ($validated) {
                 $this->postProcess();
@@ -528,5 +532,37 @@ class Request
     public function convertMODXTags($value)
     {
         return str_replace(['[[', ']]'], ['&#91;&#91;', '&#93;&#93;'], $value);
+    }
+
+    /**
+     * @param mixed $value
+     *
+     * @return mixed
+     */
+    private function neutralizeTags($value)
+    {
+        if ($this->modx->getOption('allow_tags_in_post', null, false)) {
+            return $value;
+        }
+
+        if (is_array($value)) {
+            $neutralized = [];
+            foreach ($value as $name => $item) {
+                $neutralized[$this->neutralizeTags($name)] = $this->neutralizeTags($item);
+            }
+
+            return $neutralized;
+        }
+
+        if (!is_string($value)) {
+            return $value;
+        }
+
+        $value = $this->convertMODXTags($value);
+        if ($this->modx->getOption('pdotools_fenom_parser', null, false)) {
+            $value = str_replace('{', '&#123;', $value);
+        }
+
+        return $value;
     }
 }

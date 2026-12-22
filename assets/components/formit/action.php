@@ -61,6 +61,9 @@ if ($pageId && $resource = $modx->getObject(modResource::class, $pageId)) {
     $modx->resource = $resource;
 }
 
+$modx->getRequest();
+$modx->request->sanitizeRequest();
+
 /* Parser is not auto-initialized in API mode, but required by hooks that process chunks */
 $modx->getParser();
 

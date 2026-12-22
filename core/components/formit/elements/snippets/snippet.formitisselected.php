@@ -16,7 +16,7 @@ if ($input == $options) {
 }
 
 $input = $modx->fromJSON($input);
-if (!empty($input) && is_array($input) && in_array($options,$input)) {
+if (!empty($input) && is_array($input) && (in_array($options,$input) || in_array(htmlspecialchars($options, ENT_QUOTES),$input))) {
   $output = ' selected="selected"';
 }
 

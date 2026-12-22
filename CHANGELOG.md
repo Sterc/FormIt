@@ -1,5 +1,11 @@
 Changelog for FormIt.
 
+# FormIt 5.2.5
+
+- Security: sanitize submitted fields, array values and uploaded files before running hooks.
+- Escape submitted values in the saved forms grid.
+- Encode `{` in submitted values when `pdotools_fenom_parser` is enabled.
+
 # FormIt 5.2.4
 
 - Fix saving ajaxToken in POST fields.

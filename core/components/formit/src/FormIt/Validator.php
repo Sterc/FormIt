@@ -120,6 +120,15 @@ class Validator extends FormIt
             }
         }
 
+        foreach ($keys as $k => $v) {
+            if (is_array($v) && !isset($_FILES[$k])) {
+                foreach ($v as $key => $item) {
+                    $itemField = is_string($key) ? $k.'.'.$key : $k;
+                    $this->fields[$k][$key] = $this->cleanValue($itemField, $item, $fieldValidators, true);
+                }
+            }
+        }
+
         /** @var string|array $v */
         foreach ($keys as $k => $v) {
             /* is a array field, ie contact[name] */
@@ -166,32 +175,8 @@ class Validator extends FormIt
     {
         $key = explode(':', $k);
 
-        $stripTags = strpos($k, 'allowTags') === false;
-        if (isset($fieldValidators[$k])) {
-            foreach ($fieldValidators[$k] as $fv) {
-                if (strpos($fv, 'allowTags') !== false) {
-                    $stripTags = false;
-                }
-            }
-        }
-
-        /* strip tags by default */
-        if ($stripTags && !is_array($v)) {
-            $v = strip_tags($v);
-        }
-
-        $replaceSpecialChars = strpos($k, 'allowSpecialChars') === false;
-        if (isset($fieldValidators[$k])) {
-            foreach ($fieldValidators[$k] as $fv) {
-                if (strpos($fv, 'allowSpecialChars') !== false) {
-                    $replaceSpecialChars = false;
-                }
-            }
-        }
-
-        /* htmlspecialchars by default */
-        if ($replaceSpecialChars && !is_array($v)) {
-            $v = htmlspecialchars($v, ENT_QUOTES, $this->modx->getOption('modx_charset', null, 'UTF-8'));
+        if (!is_array($v) || !isset($_FILES[$k])) {
+            $v = $this->cleanValue($k, $v, $fieldValidators);
         }
 
         /* handle checkboxes/radios with empty hiddens before that are field[] names */
@@ -216,6 +201,55 @@ class Validator extends FormIt
                 $this->validate($k, $v, $validator);
             }
         }
+    }
+
+    /**
+     * @param string $field
+     * @param mixed $value
+     * @param array $fieldValidators
+     * @param bool $isArrayItem
+     * @return mixed
+     */
+    private function cleanValue($field, $value, array $fieldValidators, $isArrayItem = false)
+    {
+        if (is_array($value)) {
+            foreach ($value as $key => $item) {
+                $value[$key] = $this->cleanValue($field, $item, $fieldValidators, true);
+            }
+
+            return $value;
+        }
+
+        $stripTags = !$this->isAllowed('allowTags', $field, $fieldValidators);
+        $escape = !$this->isAllowed('allowSpecialChars', $field, $fieldValidators);
+        $keepAsText = $isArrayItem && $escape;
+
+        if ($stripTags && !$keepAsText) {
+            $value = strip_tags($value);
+        }
+        if ($escape) {
+            $value = htmlspecialchars($value, ENT_QUOTES, $this->modx->getOption('modx_charset', null, 'UTF-8'));
+        }
+
+        return $value;
+    }
+
+    /**
+     * @param string $optOut
+     * @param string $field
+     * @param array $fieldValidators
+     * @return bool
+     */
+    private function isAllowed($optOut, $field, array $fieldValidators)
+    {
+        $parentField = explode('.', $field)[0];
+        $validators = array_merge(
+            [$field],
+            $fieldValidators[$field] ?? [],
+            $fieldValidators[$parentField] ?? []
+        );
+
+        return strpos(implode(':', $validators), $optOut) !== false;
     }
 
     /**
