@@ -200,7 +200,7 @@ class Request
 
         $this->formit->loadHooks('pre', $this->config);
 
-        $this->formit->preHooks->loadMultiple($this->config['preHooks'], [], [
+        $this->formit->preHooks->loadMultiple($this->config['preHooks'], [], [], [
             'submitVar' => $this->config['submitVar'],
             'hooks'     => $this->config['preHooks']
         ]);
@@ -236,7 +236,7 @@ class Request
             $errors = $this->validator->getErrors();
         }
 
-        $this->formit->renderHooks->loadMultiple($this->config['renderHooks'], $fields, array(), $errors);
+        $this->formit->renderHooks->loadMultiple($this->config['renderHooks'], $fields, $errors);
     }
 
     /**
